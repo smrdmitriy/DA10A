@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Устройство компьютера | Командная работа</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+        }
+        
+        body {
+            background-color: #0a1520;
+            color: #e6f1ff;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(28, 58, 173, 0.15) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(88, 28, 135, 0.15) 0%, transparent 20%);
+        }
+        
+        .cyber-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        /* Киберпанк анимации */
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+        
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 5px rgba(100, 255, 218, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(100, 255, 218, 0.8); }
+        }
+        
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes neon-glow {
+            0%, 100% { text-shadow: 0 0 5px #64ffda, 0 0 10px #64ffda; }
+            50% { text-shadow: 0 0 10px #64ffda, 0 0 20px #64ffda, 0 0 30px #64ffda; }
+        }
+        
+        /* Скан-линия */
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, #64ffda, transparent);
+            z-index: 999;
+            pointer-events: none;
+            animation: scanline 8s linear infinite;
+            opacity: 0.3;
+        }
+        
+        /* Заголовок страницы */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            position: relative;
+            animation: flicker 5s infinite;
+        }
+        
+        .header h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(90deg, #64ffda, #52a7e0, #8a2be2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            animation: neon-glow 3s infinite alternate;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .header h1::before {
+            content: '▶';
+            position: absolute;
+            left: -40px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64ffda;
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+        
+        .header h1::after {
+            content: '◀';
+            position: absolute;
+            right: -40px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64ffda;
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a8b2d1;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+            position: relative;
+        }
+        
+        .subtitle::before {
+            content: '//';
+            color: #64ffda;
+            margin-right: 10px;
+        }
+        
+        /* Оверлей для ссылок */
+        .link-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(10, 21, 32, 0.95);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+            backdrop-filter: blur(5px);
+        }
+        
+        .link-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .link-input-container {
+            background: rgba(17, 34, 64, 0.9);
+            padding: 30px;
+            border-radius: 10px;
+            border: 1px solid #64ffda;
+            box-shadow: 0 0 30px rgba(100, 255, 218, 0.3);
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            overflow: hidden;
+            animation: pulse 3s infinite;
+        }
+        
+        .link-input-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #64ffda, #8a2be2, #64ffda);
+        }
+        
+        .link-input-container h3 {
+            color: #64ffda;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .link-input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #52a7e0;
+            border-radius: 5px;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            background: rgba(23, 42, 69, 0.8);
+            color: #e6f1ff;
+            transition: all 0.3s;
+        }
+        
+        .link-input:focus {
+            outline: none;
+            border-color: #64ffda;
+            box-shadow: 0 0 15px rgba(100, 255, 218, 0.5);
+            animation: glitch 0.3s;
+        }
+        
+        .link-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+        
+        .link-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .link-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .link-btn:hover::before {
+            left: 100%;
+        }
+        
+        .link-btn.save {
+            background: linear-gradient(45deg, #1a5f7a, #64ffda);
+            color: #0a1520;
+        }
+        
+        .link-btn.save:hover {
+            background: linear-gradient(45deg, #64ffda, #1a5f7a);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(100, 255, 218, 0.4);
+        }
+        
+        .link-btn.cancel {
+            background: rgba(35, 53, 84, 0.8);
+            color: #a8b2d1;
+            border: 1px solid #52a7e0;
+        }
+        
+        .link-btn.cancel:hover {
+            background: rgba(52, 70, 101, 0.8);
+            transform: translateY(-3px);
+        }
+        
+        /* Сетка блоков */
+        .blocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        /* Стили блоков */
+        .cyber-block {
+            background: rgba(17, 34, 64, 0.7);
+            border: 1px solid #233554;
+            border-radius: 10px;
+            padding: 25px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: float 6s ease-in-out infinite;
+            animation-delay: calc(var(--animation-order) * 0.2s);
+        }
+        
+        .cyber-block:hover {
+            transform: translateY(-10px);
+            border-color: #64ffda;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(100, 255, 218, 0.2);
+            animation-play-state: paused;
+        }
+        
+        .cyber-block::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(100, 255, 218, 0.1), transparent);
+            transition: 0.5s;
+        }
+        
+        .cyber-block:hover::before {
+            left: 100%;
+        }
+        
+        .block-number {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(100, 255, 218, 0.1);
+            color: #64ffda;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border: 1px solid #64ffda;
+            animation: pulse 2s infinite;
+        }
+        
+        .block-title {
+            font-size: 1.6rem;
+            color: #64ffda;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #233554;
+            line-height: 1.4;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            padding-right: 30px;
+        }
+        
+        .block-title:hover {
+            text-shadow: 0 0 10px #64ffda;
+            color: #8a2be2;
+        }
+        
+        .block-title.has-link::after {
+            content: '🔗';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            animation: pulse 2s infinite;
+        }
+        
+        .block-title.link-active::after {
+            content: '▶';
+            color: #8a2be2;
+        }
+        
+        .team-name-section {
+            margin-bottom: 25px;
+        }
+        
+        .section-label {
+            display: flex;
+            align-items: center;
+            color: #52a7e0;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .section-label i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+            animation: flicker 3s infinite;
+        }
+        
+        .team-name-input {
+            width: 100%;
+            background: rgba(23, 42, 69, 0.8);
+            border: 1px solid #1d2f4f;
+            border-radius: 5px;
+            padding: 12px 15px;
+            color: #e6f1ff;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        
+        .team-name-input:focus {
+            outline: none;
+            border-color: #64ffda;
+            box-shadow: 0 0 15px rgba(100, 255, 218, 0.3);
+            animation: glitch 0.3s;
+            background: rgba(23, 42, 69, 0.9);
+        }
+        
+        .members-section {
+            margin-top: 20px;
+        }
+        
+        .members-list {
+            list-style-type: none;
+            counter-reset: member-counter;
+        }
+        
+        .member-item {
+            background: rgba(23, 42, 69, 0.5);
+            border: 1px solid #1d2f4f;
+            border-radius: 5px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .member-item:hover {
+            background: rgba(35, 53, 84, 0.7);
+            border-color: #52a7e0;
+            transform: translateX(5px);
+        }
+        
+        .member-item::before {
+            counter-increment: member-counter;
+            content: counter(member-counter);
+            background: rgba(100, 255, 218, 0.1);
+            color: #64ffda;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            margin-right: 15px;
+            flex-shrink: 0;
+            animation: flicker 4s infinite;
+        }
+        
+        .member-input {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            color: #e6f1ff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        .member-input:focus {
+            text-shadow: 0 0 5px #64ffda;
+        }
+        
+        /* Киберпанк сетка фона */
+        .cyber-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(100, 255, 218, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(100, 255, 218, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: -1;
+            animation: flicker 10s infinite;
+        }
+        
+        /* Движущиеся частицы */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background-color: #64ffda;
+            border-radius: 50%;
+            animation: float 8s infinite linear;
+        }
+        
+        /* Футер */
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 20px;
+            color: #64ffda;
+            font-size: 1.5rem;
+            font-weight: bold;
+            position: relative;
+            animation: flicker 5s infinite;
+        }
+        
+        .school-info {
+            display: inline-block;
+            background: rgba(100, 255, 218, 0.1);
+            padding: 15px 40px;
+            border-radius: 10px;
+            border: 1px solid #64ffda;
+            color: #64ffda;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .school-info::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(100, 255, 218, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .school-info:hover::before {
+            left: 100%;
+        }
+        
+        /* Уведомление о сохранении */
+        .save-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(17, 34, 64, 0.9);
+            color: #64ffda;
+            padding: 15px 25px;
+            border-radius: 8px;
+            border: 1px solid #64ffda;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.5s ease;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            animation: pulse 2s infinite;
+        }
+        
+        .save-notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .save-notification i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .blocks-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .header h1::before,
+            .header h1::after {
+                display: none;
+            }
+            
+            .cyber-block {
+                padding: 20px;
+            }
+            
+            .link-input-container {
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .block-title {
+                font-size: 1.4rem;
+            }
+            
+            .link-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Скан-линия -->
+    <div class="scanline"></div>
+    
+    <!-- Частицы фона -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Киберпанк сетка -->
+    <div class="cyber-grid"></div>
+    
+    <div class="cyber-container">
+        <!-- Оверлей для ссылок -->
+        <div class="link-overlay" id="link-overlay">
+            <div class="link-input-container">
+                <h3 id="link-title">Добавить ссылку для темы</h3>
+                <input type="url" class="link-input" id="presentation-link" placeholder="https://example.com/presentation">
+                <div class="link-buttons">
+                    <button class="link-btn save" id="save-link">Сохранить ссылку</button>
+                    <button class="link-btn cancel" id="cancel-link">Отмена</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Заголовок страницы -->
+        <header class="header">
+            <h1>Устройство компьютера</h1>
+            <p class="subtitle">Интерактивная платформа для командной работы по темам информатики</p>
+        </header>
+        
+        <!-- Основная сетка блоков -->
+        <main class="blocks-grid">
+            <!-- Блок 1 -->
+            <section class="cyber-block" data-topic="history" style="--animation-order: 0;">
+                <div class="block-number">1</div>
+                <h2 class="block-title" data-topic-id="1">§31 История развития вычислительной техники + новые тенденции в развитии</h2>
+                
+                <div class="team-name-section">
+                    <div class="section-label">
+                        <i class="fas fa-users"></i> Название команды
+                    </div>
+                    <input type="text" class="team-name-input" data-save="team-name-1" placeholder="Введите название команды...">
+                </div>
+                
+                <div class="members-section">
+                    <div class="section-label">
+                        <i class="fas fa-user-friends"></i> Участники команды
+                    </div>
+                    <ul class="members-list">
+                        <li class="member-item">
+                            <input type="text" class="member-input" data-save="member-1-1" placeholder="ФИО участника">
+                        </li>
+                        <li class="member-item">
+                            <input type="text" class="member-input" data-save="member-1-2" placeholder="ФИО участника">
+                        </li>
+                        <li class="member-item">
+                            <input type="text" class="member-input" data-save="member-1-3" placeholder="ФИО участника">
+                        </li>
+                        <li class="member-item">
+                            <input type="text" class="member-input" data-save="member-1-4" placeholder="ФИО участника">
+                        </li>
+                        <li class="member-item add-member-item">
+                            <input type="text" class="member-input add-member-input" data-save="member-1-new" placeholder="Введите ФИО и нажмите Enter для добавления">
+                        </li>
+                    </ul>
+                </div>
+            </section>
+            
+            <!-- Блок 2 -->
+            <section class="cyber-block" data-topic="principles" style="--animation-order: 1;">
+                <div class="block-number">2</div>
+                <h2 class="block-title" data-topic-id="2">§32 Принципы устройства компьютеров + новые принципы построения</h2>
+                
+                <div class="team-name-section">
+                    <div class="section-label">
+                        <i class="fas fa-users"></i> Название команды
+                    </div>
+                    <input type="text" class="team-name-input" data-save="team-name-2" placeholder="Введите название команды...">
+                </div>
+                
+                <div class="members-section">
+                    <div class="section-label">
+                        <i class="fas fa-user-friends"></i> Участники команды
+                    </div>
+                    <ul class="members-list">
+                        <li class="member-item">
+                            <input type="text" class="member-input" data-save="member-2-1" placeholder="ФИО участника">
+                        </li>
+                        <li class="member-item">
+                            <input type="text" class="member-input" data-save="member-2-2" placeholder="ФИО участника">
+                        </li>
+                        <li class="member-item">
+                            <input type="text" class="member-input" data-save="member-2-3" placeholder="ФИО участника">
+                        </li>
+                        <li class="member-item">
+                            <input type="text" class="member-input" data-save="member-2-4" placeholder="ФИО участника">
+                        </li>
+                        <li class="member-item add-member-item">
+                            <input type="text" class="member-input add-member-input" data-save="member-2-new" placeholder="Введите ФИО и нажмите Enter для добавления">
+                        </li>
+                    </ul>
+                </div>
+            </section>
+            
+            <!-- Блок 3 -->
+            <section class="cyber-block" data-topic="organization" style="--animation-order: 2;">
+                <div class="block-number">3</div>
+                <h2 class="block-title" data-topic-id="3">§33 Магистрально-модульная организация компьютеров + особенности организации современных компьютеров</h2>
+                
+                <div class="team-name-section">
+                    <div class="section-label">
+                        <i class="fas fa-users"></i> Название команды
+                    </div>
+                    <input type="text" class="team-name-input" data-save="team-name-3" placeholder="Введите название команды...">
+                </div>
+                
+                <div class="members-section">
+                    <div class="section-label">
+                        <i class="fas fa-user-friends"></i> Участники команды
+                    </div>
+                    <ul class="members-list">
+                        <li class="member-item">
+                            <input type="text" class="member-input" data-save="member-3-1" placeholder="ФИО участника">
+                        </li>
+                        <li class="member-item">
+                            <input type="text" class="member-input" data-save="member-3-2" placeholder="ФИО участника">
+                        </li>
+                        <li class="member-item">
+                            <input type="text" class="member-input" data-save="member-3-3" placeholder="ФИО участника">
+                        </li>
+                        <li class="member-item">
+                            <input type="text" class="member-input" data-save="member-3-4" placeholder="ФИО участника">
+                        </li>
+                        <li class="member-item add-member-item">
+                            <input type="text" class="member-input add-member-input" data-save="member-3-new" placeholder="Введите ФИО и нажмите Enter для добавления">
+                        </li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Футер -->
+        <footer class="footer">
+            <div class="school-info">ОЦ "Южный город"</div>
+        </footer>
+        
+        <!-- Уведомление о сохранении -->
+        <div class="save-notification" id="save-notification">
+            <i class="fas fa-check-circle"></i> <span id="notification-text">Данные успешно сохранены</span>
+        </div>
+    </div>
+
+    <script>
+        // Глобальные переменные
+        let topicLinks = {
+            1: { url: '', active: false },
+            2: { url: '', active: false },
+            3: { url: '', active: false }
+        };
+        
+        let savedData = {};
+        let currentTopicId = null;
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Создаем частицы фона
+            createParticles();
+            
+            // Загружаем сохраненные данные
+            loadSavedData();
+            
+            // Настройка обработчиков для тем
+            setupTopicHandlers();
+            
+            // Настройка обработчиков для всех полей ввода
+            setupInputHandlers();
+            
+            // Настройка обработчиков для добавления новых участников
+            setupAddMemberHandlers();
+            
+            // Настройка обработчиков для оверлея ссылок
+            setupLinkOverlayHandlers();
+            
+            // Анимация появления блоков
+            animateBlocks();
+            
+            // Запускаем анимацию заголовка
+            startHeaderAnimation();
+        });
+        
+        // Создание частиц фона
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Случайные начальные позиции
+                const left = Math.random() * 100;
+                const top = Math.random() * 100;
+                const size = Math.random() * 3 + 1;
+                const duration = Math.random() * 10 + 5;
+                
+                particle.style.left = `${left}%`;
+                particle.style.top = `${top}%`;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${Math.random() * 5}s`;
+                particle.style.opacity = Math.random() * 0.5 + 0.2;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Загрузка сохраненных данных
+        function loadSavedData() {
+            // Загружаем данные команд из localStorage
+            const saved = localStorage.getItem('teamData');
+            if (saved) {
+                savedData = JSON.parse(saved);
+                
+                // Заполняем поля из сохраненных данных
+                for (const [key, value] of Object.entries(savedData)) {
+                    const element = document.querySelector(`[data-save="${key}"]`);
+                    if (element && value) {
+                        element.value = value;
+                    }
+                }
+            }
+            
+            // Загружаем ссылки на темы
+            const links = localStorage.getItem('topicLinks');
+            if (links) {
+                topicLinks = JSON.parse(links);
+                
+                // Обновляем визуальное отображение ссылок
+                for (const [topicId, linkData] of Object.entries(topicLinks)) {
+                    const titleElement = document.querySelector(`.block-title[data-topic-id="${topicId}"]`);
+                    if (titleElement && linkData.url) {
+                        titleElement.classList.add('has-link');
+                        if (linkData.active) {
+                            titleElement.classList.add('link-active');
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Настройка обработчиков для тем
+        function setupTopicHandlers() {
+            const topicTitles = document.querySelectorAll('.block-title');
+            
+            topicTitles.forEach(title => {
+                title.addEventListener('click', function(e) {
+                    const topicId = this.dataset.topicId;
+                    currentTopicId = topicId;
+                    
+                    const linkData = topicLinks[topicId];
+                    
+                    if (!linkData.url) {
+                        // Первое нажатие - добавление ссылки
+                        e.preventDefault();
+                        e.stopPropagation();
+                        
+                        // Показываем оверлей для ввода ссылки
+                        document.getElementById('link-title').textContent = `Добавить ссылку для темы ${topicId}`;
+                        document.getElementById('presentation-link').value = '';
+                        document.getElementById('link-overlay').classList.add('active');
+                        document.getElementById('presentation-link').focus();
+                    } else if (linkData.url && !linkData.active) {
+                        // Ссылка есть, но не активна - активируем
+                        e.preventDefault();
+                        e.stopPropagation();
+                        
+                        linkData.active = true;
+                        this.classList.add('link-active');
+                        
+                        // Сохраняем обновленные данные
+                        localStorage.setItem('topicLinks', JSON.stringify(topicLinks));
+                        
+                        showSaveNotification(`Ссылка для темы ${topicId} активирована!`);
+                    } else if (linkData.url && linkData.active) {
+                        // Ссылка активна - открываем ее
+                        window.open(linkData.url, '_blank');
+                    }
+                });
+            });
+        }
+        
+        // Настройка оверлея для ссылок
+        function setupLinkOverlayHandlers() {
+            const saveLinkBtn = document.getElementById('save-link');
+            const cancelLinkBtn = document.getElementById('cancel-link');
+            const linkInput = document.getElementById('presentation-link');
+            const overlay = document.getElementById('link-overlay');
+            
+            // Сохранение ссылки
+            saveLinkBtn.addEventListener('click', function() {
+                const link = linkInput.value.trim();
+                if (link && currentTopicId) {
+                    // Проверяем, является ли введенный текст URL
+                    let finalLink = link;
+                    if (!link.startsWith('http://') && !link.startsWith('https://')) {
+                        finalLink = 'https://' + link;
+                    }
+                    
+                    // Сохраняем ссылку для текущей темы
+                    topicLinks[currentTopicId].url = finalLink;
+                    topicLinks[currentTopicId].active = false; // По умолчанию не активна
+                    
+                    // Обновляем визуальное отображение
+                    const titleElement = document.querySelector(`.block-title[data-topic-id="${currentTopicId}"]`);
+                    if (titleElement) {
+                        titleElement.classList.add('has-link');
+                        titleElement.classList.remove('link-active');
+                    }
+                    
+                    // Сохраняем в localStorage
+                    localStorage.setItem('topicLinks', JSON.stringify(topicLinks));
+                    
+                    // Скрываем overlay
+                    overlay.classList.remove('active');
+                    
+                    // Показываем уведомление
+                    showSaveNotification(`Ссылка для темы ${currentTopicId} сохранена. Нажмите еще раз для активации.`);
+                }
+            });
+            
+            // Отмена ввода ссылки
+            cancelLinkBtn.addEventListener('click', function() {
+                overlay.classList.remove('active');
+                currentTopicId = null;
+            });
+            
+            // Закрытие overlay при клике вне его
+            overlay.addEventListener('click', function(e) {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                    currentTopicId = null;
+                }
+            });
+            
+            // Закрытие по Escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && overlay.classList.contains('active')) {
+                    overlay.classList.remove('active');
+                    currentTopicId = null;
+                }
+            });
+        }
+        
+        // Настройка обработчиков для полей ввода
+        function setupInputHandlers() {
+            // Обработчики для полей ввода названий команд
+            const teamInputs = document.querySelectorAll('.team-name-input');
+            teamInputs.forEach(input => {
+                input.addEventListener('input', debounce(function() {
+                    saveToStorage(this.dataset.save, this.value);
+                }, 500));
+                
+                input.addEventListener('blur', function() {
+                    saveToStorage(this.dataset.save, this.value);
+                });
+            });
+            
+            // Обработчики для полей ввода участников
+            const memberInputs = document.querySelectorAll('.member-input:not(.add-member-input)');
+            memberInputs.forEach(input => {
+                input.addEventListener('input', debounce(function() {
+                    saveToStorage(this.dataset.save, this.value);
+                }, 500));
+                
+                input.addEventListener('blur', function() {
+                    saveToStorage(this.dataset.save, this.value);
+                });
+            });
+        }
+        
+        // Настройка добавления новых участников
+        function setupAddMemberHandlers() {
+            const addMemberItems = document.querySelectorAll('.add-member-item');
+            
+            addMemberItems.forEach(item => {
+                const input = item.querySelector('.member-input');
+                const list = item.closest('.members-list');
+                const block = item.closest('.cyber-block');
+                const blockNumber = block.querySelector('.block-number').textContent;
+                
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter' && this.value.trim() !== '') {
+                        // Определяем номер для нового участника
+                        const memberCount = list.querySelectorAll('.member-item:not(.add-member-item)').length;
+                        const newMemberNumber = memberCount + 1;
+                        const dataKey = `member-${blockNumber}-${newMemberNumber}`;
+                        
+                        // Создаем элемент нового участника
+                        const newMember = document.createElement('li');
+                        newMember.className = 'member-item';
+                        newMember.innerHTML = `
+                            <input type="text" class="member-input" data-save="${dataKey}" value="${this.value}">
+                        `;
+                        
+                        // Вставляем перед элементом добавления
+                        list.insertBefore(newMember, item);
+                        
+                        // Сохраняем в localStorage
+                        saveToStorage(dataKey, this.value);
+                        
+                        // Добавляем обработчики для нового поля
+                        const newInput = newMember.querySelector('.member-input');
+                        newInput.addEventListener('input', debounce(function() {
+                            saveToStorage(this.dataset.save, this.value);
+                        }, 500));
+                        
+                        newInput.addEventListener('blur', function() {
+                            saveToStorage(this.dataset.save, this.value);
+                        });
+                        
+                        // Очищаем поле ввода
+                        this.value = '';
+                        
+                        // Обновляем data-key для поля добавления нового участника
+                        const newDataKey = `member-${blockNumber}-new`;
+                        this.dataset.save = newDataKey;
+                        
+                        // Показываем уведомление
+                        showSaveNotification('Участник добавлен');
+                        
+                        // Анимация добавления
+                        newMember.style.opacity = '0';
+                        newMember.style.transform = 'translateX(-20px)';
+                        setTimeout(() => {
+                            newMember.style.transition = 'all 0.5s ease';
+                            newMember.style.opacity = '1';
+                            newMember.style.transform = 'translateX(0)';
+                        }, 10);
+                    }
+                });
+            });
+        }
+        
+        // Сохранение данных в localStorage
+        function saveToStorage(key, value) {
+            savedData[key] = value;
+            localStorage.setItem('teamData', JSON.stringify(savedData));
+            
+            // Также сохраняем в файл (эмуляция)
+            saveToFile(key, value);
+        }
+        
+        // Эмуляция сохранения в файл
+        function saveToFile(key, value) {
+            // В реальном приложении здесь был бы код для сохранения на сервер
+            // или использования File API для сохранения на клиенте
+            
+            // Для демонстрации просто выводим в консоль
+            console.log(`Сохранено в файл: ${key} = ${value}`);
+        }
+        
+        // Функция для показа уведомления
+        function showSaveNotification(message) {
+            const notification = document.getElementById('save-notification');
+            const notificationText = document.getElementById('notification-text');
+            
+            notificationText.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Функция debounce для оптимизации частых вызовов
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+        
+        // Анимация появления блоков
+        function animateBlocks() {
+            const blocks = document.querySelectorAll('.cyber-block');
+            blocks.forEach((block, index) => {
+                block.style.opacity = '0';
+                block.style.transform = 'translateY(50px) scale(0.9)';
+                
+                setTimeout(() => {
+                    block.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+                    block.style.opacity = '1';
+                    block.style.transform = 'translateY(0) scale(1)';
+                }, index * 300 + 500);
+            });
+        }
+        
+        // Анимация заголовка
+        function startHeaderAnimation() {
+            const header = document.querySelector('.header h1');
+            setInterval(() => {
+                header.style.animation = 'none';
+                setTimeout(() => {
+                    header.style.animation = 'neon-glow 3s infinite alternate, glitch 0.3s';
+                }, 10);
+            }, 8000);
+        }
+    </script>
+</body>
+</html>
